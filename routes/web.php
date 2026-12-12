@@ -37,7 +37,7 @@ Route::middleware(['auth', 'role:admin,guru'])->prefix('panel')->name('panel.')-
 
     Route::get('/ujian/{ujian}/hasil', [HasilUjianController::class, 'index'])->name('ujian.hasil');
     Route::delete('/ujian/{ujian}/reset/{siswa}', [HasilUjianController::class, 'resetSiswa'])->name('ujian.reset');
-    Route::get('/ujian/{ujian}/export', [HasilUjianController::class, 'exportCsv'])->name('ujian.export');
+    Route::get('/ujian/{ujian}/export', [HasilUjianController::class, 'exportExcel'])->name('ujian.export');
     
     Route::get('/ujian/{ujian}/soal/template', [SoalController::class, 'downloadTemplate'])->name('soal.template');
     Route::post('/ujian/{ujian}/soal/import', [SoalController::class, 'import'])->name('soal.import');

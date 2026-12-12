@@ -113,9 +113,9 @@ class SiswaController extends Controller
         $sheet->setTitle('Data Siswa');
 
         // Header Kolom
-        $sheet->setCellValue('A1', 'username');
-        $sheet->setCellValue('B1', 'nama_siswa');
-        $sheet->setCellValue('C1', 'password');
+        $sheet->setCellValue('A1', 'Username/Nomor Peserta');
+        $sheet->setCellValue('B1', 'Nama');
+        $sheet->setCellValue('C1', 'Password');
 
         // Contoh Pengisian Baris 2 & 3
         $sheet->setCellValue('A2', '1005');
@@ -171,7 +171,7 @@ class SiswaController extends Controller
                 ['username' => $username],
                 [
                     'name' => $nama,
-                    'email' => $username . '@siswa.mi.sch.id',
+                    'email' => $username . '@breaksek.my.id',
                     'password' => Hash::make($password ?: '123456'),
                     'role' => 'siswa',
                     'kelas_id' => $request->kelas_id,

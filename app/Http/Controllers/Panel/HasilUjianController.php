@@ -64,8 +64,8 @@ class HasilUjianController extends Controller
         return back()->with('success', "Sesi ujian milik {$siswa->name} berhasil direset. Siswa dapat mengerjakan ulang.");
     }
 
-    // Export Rekap Nilai ke CSV (Langsung rapi dibuka di Microsoft Excel / WPS)
-    public function exportCsv(Ujian $ujian)
+    // Export Rekap Nilai ke Excel (.xls) tanpa package tambahan
+    public function exportExcel(Ujian $ujian)
     {
         $ujian->load(['mapel', 'kelas']);
 
@@ -78,19 +78,33 @@ class HasilUjianController extends Controller
             ->get()
             ->keyBy('siswa_id');
 
-        $filename = 'Rekap_Nilai_' . str_replace(' ', '_', $ujian->judul_ujian) . '.csv';
+        $filename = 'Rekap_Nilai_' . str_replace(' ', '_', $ujian->judul_ujian) . '.xls';
 
         $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
         ];
 
         $callback = function () use ($siswaKelas, $sesiMap, $ujian) {
-            $file = fopen('php://output', 'w');
-            // Tambahkan BOM UTF-8 agar Excel otomatis membaca pemisah kolom dengan benar
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-
-            fputcsv($file, ['No', 'Username / NISN', 'Nama Siswa', 'Kelas', 'Mata Pelajaran', 'Status', 'Nilai Akhir', 'Waktu Selesai']);
+            echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
+            echo '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>';
+            echo '<body>';
+            echo '<table border="1">';
+            echo '<thead>';
+            echo '<tr style="background-color: #e2e8f0; font-weight: bold;">';
+            echo '<th>No</th>';
+            echo '<th>Username / NISN</th>';
+            echo '<th>Nama Siswa</th>';
+            echo '<th>Kelas</th>';
+            echo '<th>Mata Pelajaran</th>';
+            echo '<th>Status</th>';
+            echo '<th>Nilai Akhir</th>';
+            echo '<th>Waktu Selesai</th>';
+            echo '</tr>';
+            echo '</thead>';
+            echo '<tbody>';
 
             foreach ($siswaKelas as $index => $siswa) {
                 $sesi = $sesiMap->get($siswa->id);
@@ -98,19 +112,23 @@ class HasilUjianController extends Controller
                 $nilai = ($sesi && $sesi->status === 'selesai') ? number_format($sesi->nilai, 2, '.', '') : '0';
                 $selesai = $sesi?->waktu_selesai ? $sesi->waktu_selesai->format('d/m/Y H:i') : '-';
 
-                fputcsv($file, [
-                    $index + 1,
-                    $siswa->username,
-                    $siswa->name,
-                    $ujian->kelas->nama_kelas,
-                    $ujian->mapel->nama_mapel,
-                    $status,
-                    $nilai,
-                    $selesai,
-                ]);
+                echo '<tr>';
+                echo '<td>' . ($index + 1) . '</td>';
+                // mso-number-format:\@ mencegah NISN yang diawali angka 0 hilang di Excel
+                echo '<td style="mso-number-format:\@;">' . htmlspecialchars($siswa->username) . '</td>';
+                echo '<td>' . htmlspecialchars($siswa->name) . '</td>';
+                echo '<td>' . htmlspecialchars($ujian->kelas->nama_kelas ?? '-') . '</td>';
+                echo '<td>' . htmlspecialchars($ujian->mapel->nama_mapel ?? '-') . '</td>';
+                echo '<td>' . $status . '</td>';
+                echo '<td>' . $nilai . '</td>';
+                echo '<td>' . $selesai . '</td>';
+                echo '</tr>';
             }
 
-            fclose($file);
+            echo '</tbody>';
+            echo '</table>';
+            echo '</body>';
+            echo '</html>';
         };
 
         return response()->stream($callback, 200, $headers);

@@ -12,7 +12,7 @@
     <div class="flex items-center gap-2">
         <a href="{{ route('panel.ujian.export', $ujian) }}"
            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-            Download Rekap (.CSV / Excel)
+            Download Rekap
         </a>
     </div>
 </div>
