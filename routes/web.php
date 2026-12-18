@@ -9,6 +9,7 @@ use App\Http\Controllers\Panel\UjianController;
 use App\Http\Controllers\Panel\SoalController;
 use App\Http\Controllers\Siswa\UjianSiswaController;
 use App\Http\Controllers\Panel\HasilUjianController;
+use App\Http\Controllers\Panel\GuruController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn() => redirect()->route('login'));
@@ -20,6 +21,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Route Panel Admin & Guru
 Route::middleware(['auth', 'role:admin,guru'])->prefix('panel')->name('panel.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Khusus Admin: Kelola Akun Guru
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('guru', GuruController::class)->except(['create', 'show', 'edit']);
+    });
 
     Route::get('/ujian', [UjianController::class, 'index'])->name('ujian.index');
     Route::post('/ujian', [UjianController::class, 'store'])->name('ujian.store');

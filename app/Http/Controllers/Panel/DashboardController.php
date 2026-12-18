@@ -16,6 +16,7 @@ class DashboardController extends Controller
             'total_kelas' => Kelas::count(),
             'total_mapel' => Mapel::count(),
             'total_siswa' => User::where('role', 'siswa')->count(),
+            'total_guru' => User::where('role', 'guru')->count(),
             'total_ujian' => Ujian::count(),
         ];
 

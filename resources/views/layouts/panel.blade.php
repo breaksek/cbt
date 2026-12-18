@@ -35,6 +35,12 @@
                        class="px-3.5 py-2 rounded-lg transition {{ request()->routeIs('panel.siswa.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         Data Siswa
                     </a>
+                    @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('panel.guru.index') }}"
+                       class="px-3.5 py-2 rounded-lg transition {{ request()->routeIs('panel.guru.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        Data Guru
+                    </a>
+                    @endif
                     <a href="{{ route('panel.ujian.index') }}"
                        class="px-3.5 py-2 rounded-lg transition {{ request()->routeIs('panel.ujian.*', 'panel.soal.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         Paket Ujian
@@ -64,6 +70,9 @@
             <a href="{{ route('panel.kelas.index') }}" class="px-3 py-1.5 rounded-lg shrink-0 {{ request()->routeIs('panel.kelas.*') ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Kelas</a>
             <a href="{{ route('panel.mapel.index') }}" class="px-3 py-1.5 rounded-lg shrink-0 {{ request()->routeIs('panel.mapel.*') ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Mapel</a>
             <a href="{{ route('panel.siswa.index') }}" class="px-3 py-1.5 rounded-lg shrink-0 {{ request()->routeIs('panel.siswa.*') ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Siswa</a>
+            @if(auth()->user()->role === 'admin')
+            <a href="{{ route('panel.guru.index') }}" class="px-3 py-1.5 rounded-lg shrink-0 {{ request()->routeIs('panel.guru.*') ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Guru</a>
+            @endif
             <a href="{{ route('panel.ujian.index') }}" class="px-3 py-1.5 rounded-lg shrink-0 {{ request()->routeIs('panel.ujian.*', 'panel.soal.*') ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Paket Ujian</a>
         </nav>
     </header>
